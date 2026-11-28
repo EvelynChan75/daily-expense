@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="快速記帳" />
-  <title>日常快速記帳</title>
+  <meta name="apple-mobile-web-app-title" content="家庭記帳" />
+  <title>家庭共用快速記帳</title>
   <style>
     :root {
       --bg: #f6f5f2;
@@ -17,6 +17,8 @@
       --muted: #8a8883;
       --border: #e5e2dc;
       --accent-bg: #eef3f0;
+      --steven-bg: #eef2f6;
+      --steven-color: #46617a;
       --success: #2e7d32;
       --error: #c62828;
     }
@@ -49,26 +51,11 @@
       padding: 4px 2px;
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     header h1 {
       font-size: 20px;
       margin: 0;
       font-weight: 700;
       letter-spacing: 0.5px;
-    }
-
-    .date-badge {
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--card);
-      padding: 3px 8px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
     }
 
     .sheet-link-btn {
@@ -80,7 +67,7 @@
       color: var(--primary);
       background: var(--accent-bg);
       border: 1px solid var(--primary);
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 20px;
       text-decoration: none;
       transition: opacity 0.15s;
@@ -103,6 +90,13 @@
       margin-bottom: 18px;
     }
 
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
     label {
       display: block;
       font-size: 13px;
@@ -111,19 +105,54 @@
       margin-bottom: 8px;
     }
 
+    /* 付款人雙人切換鈕 */
+    .payer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .payer-btn {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .payer-btn[data-val="Evelyn"].active {
+      background: var(--accent-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .payer-btn[data-val="Steven"].active {
+      background: var(--steven-bg);
+      border-color: var(--steven-color);
+      color: var(--steven-color);
+    }
+
     input[type="text"],
-    input[type="number"] {
+    input[type="number"],
+    input[type="date"] {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 16px;
+      padding: 10px 12px;
+      font-size: 15px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       background: #fafafa;
       color: var(--text);
       transition: border-color 0.2s, background 0.2s;
+      min-height: 42px;
     }
 
     input[type="number"] {
+      padding: 12px 14px;
       font-size: 22px;
       font-weight: 700;
       color: var(--primary);
@@ -274,7 +303,30 @@
     .item-left {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .payer-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .payer-tag.Evelyn {
+      background: var(--accent-bg);
+      color: var(--primary);
+    }
+
+    .payer-tag.Steven {
+      background: var(--steven-bg);
+      color: var(--steven-color);
     }
 
     .item-meta {
@@ -291,15 +343,27 @@
 <body>
   <div class="container">
     <header>
-      <div class="header-left">
-        <h1>日常快速記帳</h1>
-        <span class="date-badge" id="todayDate"></span>
-      </div>
-      <a href="#" id="sheetLinkBtn" class="sheet-link-btn" target="_blank" rel="noopener">📊 試算表</a>
+      <h1>家庭共用記帳</h1>
+      <a href="https://docs.google.com/spreadsheets/d/1PfNSHafDvhaJfZIdsYmlNOEqc48a577ZJhZTBFUhL78/edit?usp=drivesdk" class="sheet-link-btn" target="_blank" rel="noopener">📊 試算表</a>
     </header>
 
     <div class="card">
       <form id="expenseForm">
+        <!-- 第一排：付款人 + 消費日期 -->
+        <div class="row-2col">
+          <div>
+            <label>付款人</label>
+            <div class="payer-grid">
+              <button type="button" class="payer-btn active" data-val="Evelyn">Evelyn</button>
+              <button type="button" class="payer-btn" data-val="Steven">Steven</button>
+            </div>
+          </div>
+          <div>
+            <label for="dateInput">消費日期</label>
+            <input type="date" id="dateInput" required />
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="amountInput">金額 (TWD)</label>
           <input type="number" id="amountInput" inputmode="decimal" placeholder="0" required />
@@ -347,40 +411,54 @@
 
   <script>
     // ==========================================
-    // 1. 已完整設定好的 Google 表單與試算表網址
+    // 1. 已完整設定好的 Google 表單與試算表參數
     // ==========================================
     const GOOGLE_FORM_CONFIG = {
       formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScWMWMHNLNSiiidGG4s_jz6U1wt-o12nHImoB2ke8QPJOeiew/formResponse",
       entryItem: "entry.884889737",      // 消費項目
       entryAmount: "entry.4551575",      // 金額
       entryCategory: "entry.933445705",  // 分類
-      sheetUrl: "https://docs.google.com/spreadsheets/d/1PfNSHafDvhaJfZIdsYmlNOEqc48a577ZJhZTBFUhL78/edit?usp=drivesdk"
+      entryPayer: "entry.121752074",     // 付款人
+      entryDate: "entry.549373037"       // 消費日期
     };
 
-    // 綁定右上角試算表按鈕連結
-    const sheetLinkBtn = document.getElementById("sheetLinkBtn");
-    if (GOOGLE_FORM_CONFIG.sheetUrl && GOOGLE_FORM_CONFIG.sheetUrl.startsWith("http")) {
-      sheetLinkBtn.href = GOOGLE_FORM_CONFIG.sheetUrl;
-    } else {
-      sheetLinkBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        showToast("請先在程式碼的 sheetUrl 填入你的試算表網址！", "error");
-      });
-    }
-
-    // 顯示今日日期
-    const now = new Date();
-    document.getElementById("todayDate").textContent =
-      `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
-
-    let selectedCategory = "餐飲";
+    const dateInput = document.getElementById("dateInput");
+    const payerButtons = document.querySelectorAll(".payer-btn");
     const catButtons = document.querySelectorAll(".cat-btn");
     const itemInput = document.getElementById("itemInput");
     const amountInput = document.getElementById("amountInput");
     const submitBtn = document.getElementById("submitBtn");
     const toastMsg = document.getElementById("toastMsg");
 
+    // 預設消費日期為今天 (YYYY-MM-DD)
+    function setTodayDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+    setTodayDate();
+
+    // 記憶常用付款人（Evelyn 或 Steven 各自手機會記住最後點選的人）
+    const PAYER_STORAGE_KEY = "quick_bookkeeping_default_payer";
+    let selectedPayer = localStorage.getItem(PAYER_STORAGE_KEY) || "Evelyn";
+
+    function selectPayer(payerName) {
+      selectedPayer = payerName;
+      localStorage.setItem(PAYER_STORAGE_KEY, payerName);
+      payerButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.val === payerName);
+      });
+    }
+    selectPayer(selectedPayer);
+
+    payerButtons.forEach(btn => {
+      btn.addEventListener("click", () => selectPayer(btn.dataset.val));
+    });
+
     // 切換分類按鈕
+    let selectedCategory = "餐飲";
     function selectCategory(catName) {
       selectedCategory = catName;
       catButtons.forEach(btn => {
@@ -411,22 +489,27 @@
         listEl.innerHTML = `<li class="history-item" style="color:#8a8883; justify-content:center;">尚無本機紀錄</li>`;
         return;
       }
-      listEl.innerHTML = logs.map(log => `
-        <li class="history-item">
-          <div class="item-left">
-            <span>${log.item}</span>
-            <span class="item-meta">${log.category} ・ ${log.time}</span>
-          </div>
-          <span class="item-amount">$${Number(log.amount).toLocaleString()}</span>
-        </li>
-      `).join("");
+      listEl.innerHTML = logs.map(log => {
+        const payer = log.payer || "Evelyn";
+        const displayDate = log.date || log.time || "";
+        return `
+          <li class="history-item">
+            <div class="item-left">
+              <div class="item-title-row">
+                <span class="payer-tag ${payer}">${payer}</span>
+                <span>${log.item}</span>
+              </div>
+              <span class="item-meta">${log.category} ・ ${displayDate}</span>
+            </div>
+            <span class="item-amount">$${Number(log.amount).toLocaleString()}</span>
+          </li>
+        `;
+      }).join("");
     }
 
-    function saveLocalLog(item, amount, category) {
+    function saveLocalLog(payer, date, item, amount, category) {
       const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      const t = new Date();
-      const timeStr = `${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
-      logs.unshift({ item, amount, category, time: timeStr });
+      logs.unshift({ payer, date, item, amount, category });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(logs.slice(0, 10)));
       renderHistory();
     }
@@ -449,7 +532,8 @@
 
       const item = itemInput.value.trim();
       const amount = amountInput.value.trim();
-      if (!item || !amount) return;
+      const dateVal = dateInput.value;
+      if (!item || !amount || !dateVal) return;
 
       submitBtn.disabled = true;
       submitBtn.textContent = "傳送中...";
@@ -458,6 +542,8 @@
       formData.append(GOOGLE_FORM_CONFIG.entryItem, item);
       formData.append(GOOGLE_FORM_CONFIG.entryAmount, amount);
       formData.append(GOOGLE_FORM_CONFIG.entryCategory, selectedCategory);
+      formData.append(GOOGLE_FORM_CONFIG.entryPayer, selectedPayer);
+      formData.append(GOOGLE_FORM_CONFIG.entryDate, dateVal);
 
       try {
         await fetch(GOOGLE_FORM_CONFIG.formUrl, {
@@ -467,8 +553,8 @@
           body: formData.toString()
         });
 
-        saveLocalLog(item, amount, selectedCategory);
-        showToast(`✅ 已記帳：${item} $${amount}（${selectedCategory}）`, "success");
+        saveLocalLog(selectedPayer, dateVal, item, amount, selectedCategory);
+        showToast(`✅ [${selectedPayer}] ${dateVal} ${item} $${amount}`, "success");
 
         amountInput.value = "";
         itemInput.value = "";
