@@ -522,8 +522,7 @@
       entryCategory: "entry.933445705",
       entryPayer: "entry.121752074",
       entryDate: "entry.549373037",
-      // 1. 請將下方引號內換成你在 Apps Script 部署產生的網頁應用程式網址 (.../exec)
-      gasUrl: "請貼上你的 Apps Script 網頁應用程式網址"
+      gasUrl: "https://script.google.com/macros/s/AKfycby1WT7pbhigxVPNd7u9aZJu7YtOdsqaVho7fZSy2FJWY8sA7A39cwYHbG3Xyu1wYcnI9A/exec"
     };
 
     const CATEGORY_COLORS = {
@@ -613,7 +612,7 @@
       if (!GOOGLE_FORM_CONFIG.gasUrl || !GOOGLE_FORM_CONFIG.gasUrl.startsWith("http")) {
         canvas.style.display = "none";
         emptyMsg.style.display = "block";
-        emptyMsg.textContent = "請先在程式碼第 344 行填入 Apps Script 部署網址";
+        emptyMsg.textContent = "請先填入 Apps Script 部署網址";
         return;
       }
 
