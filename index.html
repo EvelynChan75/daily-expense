@@ -7,7 +7,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="家庭記帳" />
   <title>家庭共用快速記帳</title>
-  <!-- 引入 Chart.js 繪製圓餅圖 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -60,7 +59,12 @@
       letter-spacing: 0.5px;
     }
 
-    .sheet-link-btn {
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sheet-link-btn, .refresh-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -69,13 +73,13 @@
       color: var(--primary);
       background: var(--accent-bg);
       border: 1px solid var(--primary);
-      padding: 5px 12px;
+      padding: 5px 10px;
       border-radius: 20px;
       text-decoration: none;
-      transition: opacity 0.15s;
+      cursor: pointer;
     }
 
-    .sheet-link-btn:active {
+    .sheet-link-btn:active, .refresh-btn:active {
       opacity: 0.75;
     }
 
@@ -107,7 +111,6 @@
       margin-bottom: 8px;
     }
 
-    /* 付款人雙人切換鈕 */
     .payer-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -150,7 +153,6 @@
       border-radius: 10px;
       background: #fafafa;
       color: var(--text);
-      transition: border-color 0.2s, background 0.2s;
       min-height: 42px;
     }
 
@@ -167,7 +169,6 @@
       background: #ffffff;
     }
 
-    /* 常用項目快速標籤 */
     .quick-tags {
       display: flex;
       flex-wrap: wrap;
@@ -185,11 +186,6 @@
       cursor: pointer;
     }
 
-    .tag-btn:active {
-      background: var(--accent-bg);
-    }
-
-    /* 分類按鈕網格 */
     .category-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -206,7 +202,6 @@
       color: var(--text);
       cursor: pointer;
       text-align: center;
-      transition: all 0.15s;
     }
 
     .cat-btn.active {
@@ -226,12 +221,6 @@
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.98);
-      background: var(--primary-hover);
     }
 
     .submit-btn:disabled {
@@ -239,7 +228,6 @@
       cursor: not-allowed;
     }
 
-    /* 狀態提示訊息 */
     .toast {
       margin-top: 12px;
       padding: 10px;
@@ -249,19 +237,10 @@
       display: none;
     }
 
-    .toast.success {
-      display: block;
-      background: #e8f5e9;
-      color: var(--success);
-    }
+    .toast.success { display: block; background: #e8f5e9; color: var(--success); }
+    .toast.error { display: block; background: #ffebee; color: var(--error); }
 
-    .toast.error {
-      display: block;
-      background: #ffebee;
-      color: var(--error);
-    }
-
-    /* 圓餅圖統計區塊 */
+    /* 圓餅圖與統計區塊 */
     .chart-header {
       display: flex;
       justify-content: space-between;
@@ -284,7 +263,7 @@
 
     .chart-wrapper {
       position: relative;
-      height: 220px;
+      height: 210px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -294,6 +273,19 @@
       color: var(--muted);
       font-size: 13px;
       text-align: center;
+      line-height: 1.5;
+    }
+
+    .auth-btn {
+      margin-top: 8px;
+      padding: 6px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--primary);
+      background: var(--accent-bg);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .chart-legend-list {
@@ -325,18 +317,32 @@
       flex-shrink: 0;
     }
 
-    .chart-total-bar {
-      margin-top: 10px;
-      padding-top: 8px;
+    .payer-summary-box {
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px dashed var(--border);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 6px;
       font-size: 13px;
-      font-weight: 700;
-      color: var(--primary);
     }
 
-    /* 本機近期暫存紀錄 */
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    /* 雲端全明細列表 */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -347,22 +353,20 @@
     .history-header h2 {
       font-size: 14px;
       margin: 0;
-      color: var(--muted);
+      color: var(--text);
     }
 
-    .clear-btn {
-      background: none;
-      border: none;
+    .record-count {
       font-size: 12px;
       color: var(--muted);
-      text-decoration: underline;
-      cursor: pointer;
     }
 
     .history-list {
       list-style: none;
       padding: 0;
       margin: 0;
+      max-height: 420px;
+      overflow-y: auto;
     }
 
     .history-item {
@@ -397,39 +401,17 @@
       border-radius: 6px;
     }
 
-    .payer-tag.Evelyn {
-      background: var(--accent-bg);
-      color: var(--primary);
-    }
-
-    .payer-tag.Steven {
-      background: var(--steven-bg);
-      color: var(--steven-color);
-    }
+    .payer-tag.Evelyn { background: var(--accent-bg); color: var(--primary); }
+    .payer-tag.Steven { background: var(--steven-bg); color: var(--steven-color); }
 
     .item-meta {
       font-size: 11px;
       color: var(--muted);
     }
 
-    .item-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     .item-amount {
       font-weight: 700;
       color: var(--text);
-    }
-
-    .del-item-btn {
-      background: none;
-      border: none;
-      color: #bdbab3;
-      font-size: 14px;
-      cursor: pointer;
-      padding: 2px 4px;
     }
   </style>
 </head>
@@ -437,7 +419,10 @@
   <div class="container">
     <header>
       <h1>家庭共用記帳</h1>
-      <a href="https://docs.google.com/spreadsheets/d/1PfNSHafDvhaJfZIdsYmlNOEqc48a577ZJhZTBFUhL78/edit?usp=drivesdk" class="sheet-link-btn" target="_blank" rel="noopener">📊 試算表</a>
+      <div class="header-actions">
+        <button type="button" id="refreshBtn" class="refresh-btn">🔄 同步</button>
+        <a href="https://docs.google.com/spreadsheets/d/1PfNSHafDvhaJfZIdsYmlNOEqc48a577ZJhZTBFUhL78/edit?usp=drivesdk" class="sheet-link-btn" target="_blank" rel="noopener">📊 試算表</a>
+      </div>
     </header>
 
     <div class="card">
@@ -492,27 +477,38 @@
       </form>
     </div>
 
-    <!-- 新增：分類支出圓餅圖卡片 -->
+    <!-- 加密驗證雲端圓餅圖卡片 -->
     <div class="card">
       <div class="chart-header">
-        <h2>支出分布（本機統計）</h2>
+        <h2>家庭支出分布</h2>
         <input type="month" id="chartMonthInput" class="chart-month-picker" />
       </div>
-      <div class="chart-wrapper" id="chartWrapper">
+      <div class="chart-wrapper">
         <canvas id="expensePieChart"></canvas>
-        <div class="chart-empty" id="chartEmptyMsg" style="display:none;">此月份尚無本機記帳資料</div>
+        <div class="chart-empty" id="chartEmptyMsg">準備載入資料...</div>
       </div>
       <div class="chart-legend-list" id="chartLegend"></div>
-      <div class="chart-total-bar" id="chartTotalBar" style="display:none;">
-        <span>本機篩選月合計</span>
-        <span id="chartTotalAmount">$0</span>
+      <div class="payer-summary-box" id="payerSummaryBox" style="display:none;">
+        <div class="summary-line">
+          <span>Evelyn 支出</span>
+          <span id="evelynTotal">$0</span>
+        </div>
+        <div class="summary-line">
+          <span>Steven 支出</span>
+          <span id="stevenTotal">$0</span>
+        </div>
+        <div class="summary-total">
+          <span>本月家庭總計</span>
+          <span id="chartTotalAmount">$0</span>
+        </div>
       </div>
     </div>
 
+    <!-- 雲端全明細列表 -->
     <div class="card">
       <div class="history-header">
-        <h2>本機最近記帳紀錄（同步確認）</h2>
-        <button type="button" class="clear-btn" id="clearHistoryBtn">清除顯示</button>
+        <h2>當月所有消費明細</h2>
+        <span class="record-count" id="recordCount">0 筆</span>
       </div>
       <ul class="history-list" id="historyList"></ul>
     </div>
@@ -525,7 +521,9 @@
       entryAmount: "entry.4551575",
       entryCategory: "entry.933445705",
       entryPayer: "entry.121752074",
-      entryDate: "entry.549373037"
+      entryDate: "entry.549373037",
+      // 1. 請將下方引號內換成你在 Apps Script 部署產生的網頁應用程式網址 (.../exec)
+      gasUrl: "請貼上你的 Apps Script 網頁應用程式網址"
     };
 
     const CATEGORY_COLORS = {
@@ -546,7 +544,10 @@
     const submitBtn = document.getElementById("submitBtn");
     const toastMsg = document.getElementById("toastMsg");
 
-    // 初始化日期與圓餅圖月份
+    let allCloudRecords = [];
+    let pieChartInstance = null;
+    const TOKEN_STORAGE_KEY = "family_bookkeeping_secret_token";
+
     function initDates() {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -564,30 +565,20 @@
     function selectPayer(payerName) {
       selectedPayer = payerName;
       localStorage.setItem(PAYER_STORAGE_KEY, payerName);
-      payerButtons.forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.val === payerName);
-      });
+      payerButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.val === payerName));
     }
     selectPayer(selectedPayer);
+    payerButtons.forEach(btn => btn.addEventListener("click", () => selectPayer(btn.dataset.val)));
 
-    payerButtons.forEach(btn => {
-      btn.addEventListener("click", () => selectPayer(btn.dataset.val));
-    });
-
-    // 切換分類按鈕
+    // 切換分類
     let selectedCategory = "餐飲";
     function selectCategory(catName) {
       selectedCategory = catName;
-      catButtons.forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.val === catName);
-      });
+      catButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.val === catName));
     }
+    catButtons.forEach(btn => btn.addEventListener("click", () => selectCategory(btn.dataset.val)));
 
-    catButtons.forEach(btn => {
-      btn.addEventListener("click", () => selectCategory(btn.dataset.val));
-    });
-
-    // 常用項目快速標籤
+    // 常用標籤
     document.querySelectorAll(".tag-btn").forEach(tag => {
       tag.addEventListener("click", () => {
         itemInput.value = tag.dataset.item;
@@ -596,32 +587,92 @@
       });
     });
 
-    // 本機暫存紀錄與圓餅圖繪製
-    const STORAGE_KEY = "quick_bookkeeping_logs";
-    let pieChartInstance = null;
-
-    function getLogs() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    function promptForToken() {
+      const input = prompt("請輸入家庭記帳讀取通關密碼（輸入一次後手機會自動記住）：");
+      if (input && input.trim()) {
+        localStorage.setItem(TOKEN_STORAGE_KEY, input.trim());
+        loadCloudData();
+      }
     }
 
-    function renderPieChart() {
-      const targetMonth = chartMonthInput.value; // YYYY-MM
-      const logs = getLogs().filter(log => {
-        const logDate = log.date || "";
-        return logDate.startsWith(targetMonth);
-      });
+    function normalizeDateStr(rawDate, fallbackTimestamp) {
+      let str = rawDate || "";
+      if (!str && fallbackTimestamp) str = fallbackTimestamp.split(" ")[0];
+      const parts = str.replace(/\//g, "-").split("-");
+      if (parts.length >= 3) {
+        return `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].slice(0, 2).padStart(2, "0")}`;
+      }
+      return str;
+    }
+
+    // 透過密碼驗證讀取私有 Google Sheets 資料
+    async function loadCloudData() {
+      const emptyMsg = document.getElementById("chartEmptyMsg");
+      const canvas = document.getElementById("expensePieChart");
+
+      if (!GOOGLE_FORM_CONFIG.gasUrl || !GOOGLE_FORM_CONFIG.gasUrl.startsWith("http")) {
+        canvas.style.display = "none";
+        emptyMsg.style.display = "block";
+        emptyMsg.textContent = "請先在程式碼第 344 行填入 Apps Script 部署網址";
+        return;
+      }
+
+      const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+      if (!token) {
+        canvas.style.display = "none";
+        emptyMsg.style.display = "block";
+        emptyMsg.innerHTML = `資料受密碼保護，試算表完全不公開<br><button type="button" class="auth-btn" onclick="promptForToken()">🔑 輸入通關密碼檢視明細</button>`;
+        return;
+      }
+
+      emptyMsg.textContent = "安全連線讀取中...";
+      try {
+        const res = await fetch(`${GOOGLE_FORM_CONFIG.gasUrl}?token=${encodeURIComponent(token)}`);
+        const data = await res.json();
+
+        if (data.error) {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          canvas.style.display = "none";
+          emptyMsg.style.display = "block";
+          emptyMsg.innerHTML = `❌ 通關密碼錯誤<br><button type="button" class="auth-btn" onclick="promptForToken()">🔑 重新輸入密碼</button>`;
+          return;
+        }
+
+        allCloudRecords = (data.records || []).map(r => ({
+          ...r,
+          date: normalizeDateStr(r.date, r.timestamp)
+        }));
+
+        renderDashboard();
+      } catch (err) {
+        canvas.style.display = "none";
+        emptyMsg.style.display = "block";
+        emptyMsg.textContent = "連線失敗，請確認 Apps Script 部署權限已設為「所有人」";
+      }
+    }
+
+    function renderDashboard() {
+      const targetMonth = chartMonthInput.value;
+      const filtered = allCloudRecords
+        .filter(r => r.date.startsWith(targetMonth))
+        .sort((a, b) => b.date.localeCompare(a.date));
 
       const canvas = document.getElementById("expensePieChart");
       const emptyMsg = document.getElementById("chartEmptyMsg");
       const legendEl = document.getElementById("chartLegend");
-      const totalBar = document.getElementById("chartTotalBar");
-      const totalAmtEl = document.getElementById("chartTotalAmount");
+      const summaryBox = document.getElementById("payerSummaryBox");
+      const listEl = document.getElementById("historyList");
+      const countEl = document.getElementById("recordCount");
 
-      if (logs.length === 0) {
+      countEl.textContent = `${filtered.length} 筆`;
+
+      if (filtered.length === 0) {
         canvas.style.display = "none";
         emptyMsg.style.display = "block";
+        emptyMsg.textContent = "此月份尚無消費紀錄";
         legendEl.innerHTML = "";
-        totalBar.style.display = "none";
+        summaryBox.style.display = "none";
+        listEl.innerHTML = `<li class="history-item" style="color:#8a8883; justify-content:center;">本月無明細</li>`;
         if (pieChartInstance) {
           pieChartInstance.destroy();
           pieChartInstance = null;
@@ -631,24 +682,28 @@
 
       canvas.style.display = "block";
       emptyMsg.style.display = "none";
-      totalBar.style.display = "flex";
+      summaryBox.style.display = "flex";
 
-      // 彙整各分類金額
       const totals = {};
       let grandTotal = 0;
-      logs.forEach(log => {
-        const amt = Number(log.amount) || 0;
-        totals[log.category] = (totals[log.category] || 0) + amt;
-        grandTotal += amt;
+      let evelynSum = 0;
+      let stevenSum = 0;
+
+      filtered.forEach(r => {
+        totals[r.category] = (totals[r.category] || 0) + r.amount;
+        grandTotal += r.amount;
+        if (r.payer === "Steven") stevenSum += r.amount;
+        else evelynSum += r.amount;
       });
+
+      document.getElementById("evelynTotal").textContent = `$${evelynSum.toLocaleString()}`;
+      document.getElementById("stevenTotal").textContent = `$${stevenSum.toLocaleString()}`;
+      document.getElementById("chartTotalAmount").textContent = `$${grandTotal.toLocaleString()}`;
 
       const labels = Object.keys(totals);
       const values = labels.map(k => totals[k]);
       const colors = labels.map(k => CATEGORY_COLORS[k] || "#999999");
 
-      totalAmtEl.textContent = `$${grandTotal.toLocaleString()}`;
-
-      // 產生自訂比例圖例
       legendEl.innerHTML = labels.map((cat, idx) => {
         const val = values[idx];
         const pct = grandTotal > 0 ? Math.round((val / grandTotal) * 100) : 0;
@@ -663,14 +718,11 @@
         `;
       }).join("");
 
-      if (pieChartInstance) {
-        pieChartInstance.destroy();
-      }
-
+      if (pieChartInstance) pieChartInstance.destroy();
       pieChartInstance = new Chart(canvas.getContext("2d"), {
         type: "doughnut",
         data: {
-          labels: labels,
+          labels,
           datasets: [{
             data: values,
             backgroundColor: colors,
@@ -696,70 +748,25 @@
           }
         }
       });
-    }
 
-    function renderHistory() {
-      const logs = getLogs();
-      const listEl = document.getElementById("historyList");
-      if (logs.length === 0) {
-        listEl.innerHTML = `<li class="history-item" style="color:#8a8883; justify-content:center;">尚無本機紀錄</li>`;
-        renderPieChart();
-        return;
-      }
-      // 列表顯示最近 15 筆
-      listEl.innerHTML = logs.slice(0, 15).map((log, idx) => {
-        const payer = log.payer || "Evelyn";
-        const displayDate = log.date || log.time || "";
-        return `
-          <li class="history-item">
-            <div class="item-left">
-              <div class="item-title-row">
-                <span class="payer-tag ${payer}">${payer}</span>
-                <span>${log.item}</span>
-              </div>
-              <span class="item-meta">${log.category} ・ ${displayDate}</span>
+      listEl.innerHTML = filtered.map(r => `
+        <li class="history-item">
+          <div class="item-left">
+            <div class="item-title-row">
+              <span class="payer-tag ${r.payer}">${r.payer}</span>
+              <span>${r.item}</span>
             </div>
-            <div class="item-right">
-              <span class="item-amount">$${Number(log.amount).toLocaleString()}</span>
-              <button type="button" class="del-item-btn" data-idx="${idx}" title="從本機移除">✕</button>
-            </div>
-          </li>
-        `;
-      }).join("");
-
-      // 綁定單筆刪除（僅刪本機暫存，方便修正誤按）
-      document.querySelectorAll(".del-item-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.idx);
-          const currentLogs = getLogs();
-          currentLogs.splice(idx, 1);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentLogs));
-          renderHistory();
-        });
-      });
-
-      renderPieChart();
+            <span class="item-meta">${r.category} ・ ${r.date}</span>
+          </div>
+          <span class="item-amount">$${r.amount.toLocaleString()}</span>
+        </li>
+      `).join("");
     }
 
-    function saveLocalLog(payer, date, item, amount, category) {
-      const logs = getLogs();
-      logs.unshift({ payer, date, item, amount, category });
-      // 保留最多 200 筆以維持當月與近月圓餅圖完整性
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs.slice(0, 200)));
-      // 若補記的是其他月份，自動把圓餅圖切換到該月方便查看
-      if (date && date.length >= 7) {
-        chartMonthInput.value = date.slice(0, 7);
-      }
-      renderHistory();
-    }
-
-    chartMonthInput.addEventListener("change", renderPieChart);
-
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
-      if (confirm("確定要清空本機顯示的紀錄與圓餅圖暫存嗎？（Google Sheets 上的資料不會被刪除）")) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderHistory();
-      }
+    chartMonthInput.addEventListener("change", renderDashboard);
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      loadCloudData();
+      showToast("🔄 已重新同步最新明細", "success");
     });
 
     function showToast(text, type) {
@@ -768,7 +775,6 @@
       setTimeout(() => { toastMsg.className = "toast"; }, 3500);
     }
 
-    // 送出表單至 Google Forms
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -795,11 +801,21 @@
           body: formData.toString()
         });
 
-        saveLocalLog(selectedPayer, dateVal, item, amount, selectedCategory);
-        showToast(`✅ [${selectedPayer}] ${dateVal} ${item} $${amount}`, "success");
+        allCloudRecords.unshift({
+          item,
+          amount: Number(amount),
+          category: selectedCategory,
+          payer: selectedPayer,
+          date: dateVal
+        });
+        if (dateVal.length >= 7) chartMonthInput.value = dateVal.slice(0, 7);
+        renderDashboard();
 
+        showToast(`✅ [${selectedPayer}] ${dateVal} ${item} $${amount}`, "success");
         amountInput.value = "";
         itemInput.value = "";
+
+        setTimeout(loadCloudData, 2000);
       } catch (err) {
         showToast("❌ 網路傳送失敗，請檢查連線後再試", "error");
       } finally {
@@ -808,7 +824,7 @@
       }
     });
 
-    renderHistory();
+    loadCloudData();
   </script>
 </body>
 </html>
